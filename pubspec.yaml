@@ -1,0 +1,32 @@
+name: just_navigation_kit
+description: "Navigation for just_game_engine's 3D scenes on Recast Navigation: navmeshes baked from a scene's static colliders, crowds of agents with local avoidance, moving obstacles, off-mesh links, area costs and cover points."
+version: 0.1.0
+publish_to: none
+homepage: https://engine.justunknown.com/
+
+environment:
+  sdk: ^3.12.2
+  flutter: ">=3.47.1"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  just_game_engine: ^2.0.0
+  just_editor_core: ^0.2.0
+  just_recast: ^0.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+# Its tests need the native libraries; an app says the same in its pubspec.
+hooks:
+  user_defines:
+    just_jolt:
+      build: true
+    just_recast:
+      build: true
+
+flutter:
+  uses-material-design: true
