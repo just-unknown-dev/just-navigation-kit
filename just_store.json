@@ -1,0 +1,68 @@
+{
+  "author": {
+    "name": "Just Unknown",
+    "url": "https://justunknown.com"
+  },
+  "category": "kits",
+  "description": "Navigation for just_game_engine's 3D scenes on Recast Navigation: navmeshes baked from a scene's static colliders, crowds of agents with local avoidance, moving obstacles, off-mesh links, area costs and cover points. In 3-D: on Windows, macOS, Linux, Android and iOS (3-D does not run on the web).",
+  "editor": {
+    "editorOnlyLibraries": [
+      "editor.dart",
+      "src/editor/"
+    ],
+    "modules": [
+      {
+        "class": "NavigationModule",
+        "library": "package:just_navigation_kit/editor.dart",
+        "order": 18
+      }
+    ]
+  },
+  "id": "just_navigation_kit",
+  "kind": "kit",
+  "license": {
+    "file": "LICENSE",
+    "spdx": "BSD-3-Clause"
+  },
+  "name": "Navigation Kit",
+  "permissions": [
+    "native"
+  ],
+  "previews": [],
+  "requires": {
+    "just_game_engine": "^2.1.0",
+    "just_game_engine_editor": "^0.2.0"
+  },
+  "runtime": {
+    "componentTypes": [
+      "NavAgent3DComponent",
+      "NavArea3DComponent",
+      "NavLink3DComponent",
+      "NavMesh3DComponent",
+      "NavObstacle3DComponent"
+    ],
+    "extensions": [
+      {
+        "const": "NavigationKit.extension",
+        "library": "package:just_navigation_kit/just_navigation_kit.dart",
+        "order": 25
+      }
+    ],
+    "setup": {
+      "file": "lib/game/game_boot.dart",
+      "snippet": "// The kit's agents are 3-D: EngineConfig(services: [Graphics3D(),\n// Physics3D()]).\nfor (final system in NavigationKit.systems(engine)) {\n  engine.world.addSystem(system);\n}"
+    }
+  },
+  "schema": 1,
+  "stage": "beta",
+  "summary": "Navmeshes, agent crowds, links, areas and cover points for 3-D scenes, on Recast.",
+  "tags": [
+    "3d",
+    "navigation",
+    "navmesh",
+    "pathfinding",
+    "ai",
+    "recast"
+  ],
+  "version": "0.1.0-beta.1"
+}
