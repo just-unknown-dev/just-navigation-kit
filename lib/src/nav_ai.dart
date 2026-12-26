@@ -311,7 +311,11 @@ void registerNavigationNodes(BtNodeTypes nodes) => nodes
       return threat != null &&
           (NavMover.of(
                 run.world.context,
-              ).navigationOf(run.world)?.covers.hides(run.entity, threat) ??
+              ).navigationOf(run.world)?.covers.hides(
+                run.entity,
+                threat,
+                within: p.number('within'),
+              ) ??
               false);
     },
     label: 'While in cover',
@@ -324,6 +328,14 @@ void registerNavigationNodes(BtNodeTypes nodes) => nodes
         defaultValue: 'targetAt',
         label: 'From',
         isValueName: true,
+      ),
+      BtParam(
+        'within',
+        FieldTypes.decimal,
+        defaultValue: 1,
+        label: 'Within',
+        description: 'How near it still counts: 1.6 lets it step out to peek.',
+        min: 0,
       ),
     ],
   );

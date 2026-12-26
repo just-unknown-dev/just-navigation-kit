@@ -4,7 +4,7 @@
 
 ### Added
 
-- Behaviour trees (just_game_engine 2.3.0) walk the navmesh: a character with a `NavAgent3DComponent` goes round walls (`NavMover`). Four nodes for them: Find cover, Find where to peek, Leave cover, While in cover.
+- Behaviour trees (just_game_engine 2.3.0) walk the navmesh: a character with a `NavAgent3DComponent` goes round walls (`NavMover`). Four nodes for them: Find cover, Find where to peek, Leave cover, While in cover (`within` says how far it may step out).
 - `NavigationSystem.covers` (`NavCovers`): picks the best cover from a threat, keeps it for one agent, and finds where to peek from it.
 - `NavAgent3DComponent.face` and `stopFacing`: it looks at one place while it walks to another. `pace`: how fast it walks for now, over its own `speed`.
 - `NavMesh3DComponent`, `NavAgent3DComponent`, `NavObstacle3DComponent`, `NavLink3DComponent` and `NavArea3DComponent`, with their definitions (saved in scenes, edited in the inspector).

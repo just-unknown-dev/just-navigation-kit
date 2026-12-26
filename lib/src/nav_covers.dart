@@ -50,12 +50,18 @@ class NavCovers {
     if (cover != null && identical(cover.takenBy, agent)) cover.takenBy = null;
   }
 
-  /// Whether [agent] stands at cover that hides it from [threat].
-  bool hides(Entity agent, Vector3 threat, {double maxAngle = 1.3}) {
+  /// Whether [agent] stands at cover ([within] of it) that hides it from
+  /// [threat].
+  bool hides(
+    Entity agent,
+    Vector3 threat, {
+    double maxAngle = 1.3,
+    double within = 1,
+  }) {
     final cover = _held[agent];
     final at = agent.getComponent<TransformComponent>()?.position;
     if (cover == null || at == null) return false;
-    return _flat(at, cover.position) < 1 &&
+    return _flat(at, cover.position) < within &&
         cover.facesAway(threat, maxAngle: maxAngle);
   }
 
