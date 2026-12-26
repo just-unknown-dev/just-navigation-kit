@@ -179,7 +179,11 @@ class NavAgent3DComponent extends Component implements ShiftsWithOrigin {
   /// The world moved back by [by]: where it is going, with it (the crowd,
   /// in true coordinates, is still going there).
   @override
-  void shiftOrigin(Vector3 by) => _destination?.sub(by);
+  void shiftOrigin(Vector3 by) {
+    _destination?.sub(by);
+    _facingPlace?.sub(by);
+  }
+
   int _version = 0;
 
   /// Where it is going; null when it stands.
@@ -199,6 +203,28 @@ class NavAgent3DComponent extends Component implements ShiftsWithOrigin {
     _destination = null;
     _version++;
   }
+
+  /// How fast it walks for now, for one that sometimes runs; null for
+  /// [speed].
+  double? pace;
+
+  Vector3? _facingPlace;
+
+  /// What it was told to [face]; null when it faces its way.
+  Vector3? get facingPlace => _facingPlace;
+
+  /// How fast it turns to [facingPlace], radians a second.
+  double facingSpeed = 10;
+
+  /// Has it turn to face [place] and go on facing it, walking or not, until
+  /// [stopFacing].
+  void face(Vector3 place, {double? speed}) {
+    (_facingPlace ??= Vector3.zero()).setFrom(place);
+    facingSpeed = speed ?? turnSpeed;
+  }
+
+  /// Lets it face its way again.
+  void stopFacing() => _facingPlace = null;
 
   /// Bumped by each [setDestination] or [stop] (what the system applies).
   int get destinationVersion => _version;

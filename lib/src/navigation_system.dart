@@ -10,6 +10,8 @@ import 'package:just_game_engine/just_game_engine_3d.dart';
 import 'package:just_recast/just_recast.dart';
 
 import 'cover_points.dart';
+import 'nav_ai.dart';
+import 'nav_covers.dart';
 import 'navigation_components.dart';
 import 'navmesh_geometry.dart';
 
@@ -63,11 +65,20 @@ class NavigationSystem extends System implements OriginShiftListener {
   List<NavCoverPoint> get coverPoints => _cover;
   List<NavCoverPoint> _cover = const [];
 
-  @override
-  void onAddedToWorld() => world.floatingOrigin.addListener(this);
+  /// Which agent hides where: picks cover and keeps it for one.
+  late final NavCovers covers = NavCovers(this);
 
   @override
-  void onRemovedFromWorld() => world.floatingOrigin.removeListener(this);
+  void onAddedToWorld() {
+    world.floatingOrigin.addListener(this);
+    NavMover.of(world.context).attach(world, this);
+  }
+
+  @override
+  void onRemovedFromWorld() {
+    world.floatingOrigin.removeListener(this);
+    NavMover.of(world.context).attach(world, null);
+  }
 
   /// The world moved back by [by]: the navmesh and its agents stay where
   /// they truly are (Recast's space is true coordinates); what was worked
@@ -77,6 +88,7 @@ class NavigationSystem extends System implements OriginShiftListener {
   void onOriginShift(Vector3 by) {
     _coverRevision = -1;
     _sinceCover = double.infinity;
+    covers.shiftOrigin(by);
     final m = _owner?.getComponent<NavMesh3DComponent>();
     if (m != null) m.debugRevision = -1;
   }
@@ -312,6 +324,7 @@ class NavigationSystem extends System implements OriginShiftListener {
       _coverRevision = -1; // found afresh when it is turned back on
       if (_cover.isNotEmpty) {
         _cover = const [];
+        covers.onFound(_cover);
         m
           ..debugCover = Float32List(0)
           ..coverRevision += 1;
@@ -319,6 +332,7 @@ class NavigationSystem extends System implements OriginShiftListener {
       return;
     }
     _sinceCover += dt;
+    covers.dropGone();
     // after physics has stepped with the scene's bodies, and not more often
     // than every two seconds while obstacles keep changing the navmesh
     if (m.revision == _coverRevision || _sinceCover < (_coverRevision < 0 ? 0.3 : 2)) return;
@@ -329,6 +343,7 @@ class NavigationSystem extends System implements OriginShiftListener {
       _rays = Physics3DQueries(physics);
     }
     _cover = NavCover.find(nav, _rays!, worldOrigin: world.floatingOrigin.offset);
+    covers.onFound(_cover);
     _coverRevision = m.revision;
     _sinceCover = 0;
     final d = Float32List(_cover.length * 4);
@@ -409,20 +424,21 @@ class NavigationSystem extends System implements OriginShiftListener {
       final (x, y, z) = NavSpace.toRecast(t.position.x, t.position.y, t.position.z, world.floatingOrigin.offset);
       if (a.index < 0) {
         a.index = nav.addAgent(x, y, z,
-            radius: a.radius, height: a.height, maxSpeed: a.speed, maxAcceleration: a.acceleration,
+            radius: a.radius, height: a.height, maxSpeed: a.pace ?? a.speed, maxAcceleration: a.acceleration,
             separation: a.separation, quality: a.avoidance);
         if (a.index < 0) continue;
         _inCrowd.add(a);
         a
           ..appliedVersion = -1
-          ..appliedSpeed = a.speed;
+          ..appliedSpeed = a.pace ?? a.speed;
       } else if (!a.onLink && e.hasComponent<CharacterBody3DComponent>()) {
         // its body moved it: the crowd takes it from there
         nav.syncAgent(a.index, x, y, z);
       }
-      if (a.appliedSpeed != a.speed) {
-        nav.setAgentSpeed(a.index, a.speed, a.acceleration);
-        a.appliedSpeed = a.speed;
+      final speed = a.pace ?? a.speed;
+      if (a.appliedSpeed != speed) {
+        nav.setAgentSpeed(a.index, speed, a.acceleration);
+        a.appliedSpeed = speed;
       }
       if (a.appliedVersion != a.destinationVersion) {
         a.appliedVersion = a.destinationVersion;
@@ -485,23 +501,35 @@ class NavigationSystem extends System implements OriginShiftListener {
             ..position.setFrom(a.position);
         }
       }
-      if (a.faceMovement) {
-        final vx = a.velocity.x, vz = a.velocity.z;
-        if (vx * vx + vz * vz > 0.04) {
+      final place = a.facingPlace;
+      if (place != null || a.faceMovement) {
+        final vx = place == null ? a.velocity.x : place.x - t.position.x;
+        final vz = place == null ? a.velocity.z : place.z - t.position.z;
+        if (vx * vx + vz * vz > (place == null ? 0.04 : 1e-6)) {
+          final want = math.atan2(vx, vz);
           if (!a.facingKnown) {
+            // Where it stands facing, before it turns to a place.
             a
-              ..facing = math.atan2(vx, vz)
+              ..facing = place == null ? want : _facingOf(t, a)
               ..facingKnown = true;
           }
-          final want = math.atan2(vx, vz);
           final delta = (want - a.facing + math.pi) % (2 * math.pi) - math.pi;
-          final step = a.turnSpeed * dt;
+          final step = (place == null ? a.turnSpeed : a.facingSpeed) * dt;
           a.facing += delta.abs() <= step ? delta : step * delta.sign;
           _q.setAxisAngle(0, 1, 0, a.facing + a.facingOffset);
           t.setRotation(_q);
         }
       }
     }
+  }
+
+  static double _facingOf(TransformComponent t, NavAgent3DComponent a) {
+    final q = Quaternion.identity();
+    t.rotationInto(q);
+    // +Z turned by it, less its model's offset.
+    final x = 2 * (q.x * q.z + q.w * q.y);
+    final z = 1 - 2 * (q.x * q.x + q.y * q.y);
+    return math.atan2(x, z) - a.facingOffset;
   }
 
   /// A place from Recast's true coordinates into the world's.

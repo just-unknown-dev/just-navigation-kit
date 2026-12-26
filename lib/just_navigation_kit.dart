@@ -6,6 +6,8 @@
 library;
 
 export 'src/cover_points.dart';
+export 'src/nav_ai.dart' show FindCover, FindPeek, NavMover;
+export 'src/nav_covers.dart';
 export 'src/navigation_components.dart';
 export 'src/navigation_kit.dart';
 export 'src/navigation_system.dart';

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart' show Icons;
 import 'package:just_game_engine/just_game_engine.dart';
 import 'package:just_game_engine/just_game_engine_3d.dart';
 
+import 'nav_ai.dart';
 import 'navigation_components.dart';
 import 'navigation_system.dart';
 import 'navmesh_render.dart';
@@ -271,11 +272,13 @@ final class _NavigationExtension implements RefreshableExtension {
     context.fieldTypes.registerAll(NavigationKit.fieldTypes, ifAbsent: true);
     context.definitions.registerAll(NavigationKit.definitions, ifAbsent: true);
     context.renderProviders.register(NavMeshRenderProvider());
+    registerNavigationNodes(context.ai.nodes);
   }
 
   @override
   void refresh(EngineContext context) {
     context.fieldTypes.registerAll(NavigationKit.fieldTypes, override: true);
     context.definitions.refresh(NavigationKit.definitions);
+    registerNavigationNodes(context.ai.nodes);
   }
 }

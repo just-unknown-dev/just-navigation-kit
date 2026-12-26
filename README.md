@@ -24,6 +24,8 @@ for (final system in NavigationKit.systems(engine)) {
 }
 ```
 
+Characters with a behaviour tree (`BehaviorTreeComponent`) walk the navmesh by themselves once they have a `NavAgent3DComponent`, and can find cover and peek from it.
+
 | Component | Goes on | Does |
 |---|---|---|
 | `NavMesh3DComponent` | one entity a scene, at the origin | the navmesh: read from `navmeshPath`, or baked from the scene when there is no file (`bakeOnLoad`); agent size, cell size, tile size; whether to find cover points (`findCover`); switches to see it and its cover points |
