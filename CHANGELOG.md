@@ -1,12 +1,19 @@
 # Changelog
 
+## 0.2.0-beta.1
+
+Requires just_game_engine ^2.3.0, for its behaviour trees.
+
+### Added
+
+- Behaviour trees walk the navmesh: a character with a `NavAgent3DComponent` goes round walls (`NavMover`). Four nodes for them: Find cover, Find where to peek, Leave cover, While in cover (`within` says how far it may step out).
+- `NavigationSystem.covers` (`NavCovers`): picks the best cover from a threat, keeps it for one agent, and finds where to peek from it.
+- `NavAgent3DComponent.face` and `stopFacing`: it looks at one place while it walks to another. `pace`: how fast it walks for now, over its own `speed`.
+
 ## 0.1.0-beta.1
 
 ### Added
 
-- Behaviour trees (just_game_engine 2.3.0) walk the navmesh: a character with a `NavAgent3DComponent` goes round walls (`NavMover`). Four nodes for them: Find cover, Find where to peek, Leave cover, While in cover (`within` says how far it may step out).
-- `NavigationSystem.covers` (`NavCovers`): picks the best cover from a threat, keeps it for one agent, and finds where to peek from it.
-- `NavAgent3DComponent.face` and `stopFacing`: it looks at one place while it walks to another. `pace`: how fast it walks for now, over its own `speed`.
 - `NavMesh3DComponent`, `NavAgent3DComponent`, `NavObstacle3DComponent`, `NavLink3DComponent` and `NavArea3DComponent`, with their definitions (saved in scenes, edited in the inspector).
 - `NavigationSystem`: reads a baked navmesh or bakes one from the scene's static colliders in another isolate; carves obstacles; steps Detour's crowd and drives agents' character bodies; finds cover points.
 - `NavMeshGeometry`: a scene's static colliders as Recast's input.
